@@ -1,0 +1,68 @@
+=== kubernetes-agent ===
+{
+  "agent": "kubernetes-agent",
+  "mcp_url": "http://127.0.0.1:8765/mcp",
+  "tools_on_server": [
+    "list_pods"
+  ],
+  "called": "list_pods",
+  "result": {
+    "cluster": "local",
+    "count": 4,
+    "pods": [
+      {
+        "namespace": "default",
+        "name": "demo-web",
+        "phase": "Running",
+        "ready": "1/1",
+        "node": "cursor",
+        "pod_ip": "10.42.0.4"
+      },
+      {
+        "namespace": "default",
+        "name": "demo-worker",
+        "phase": "Running",
+        "ready": "1/1",
+        "node": "cursor",
+        "pod_ip": "10.42.0.5"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "coredns-ccb96694c-5fspt",
+        "phase": "Running",
+        "ready": "1/1",
+        "node": "cursor",
+        "pod_ip": "10.42.0.3"
+      },
+      {
+        "namespace": "kube-system",
+        "name": "local-path-provisioner-5cf85fd84d-nxccl",
+        "phase": "Running",
+        "ready": "1/1",
+        "node": "cursor",
+        "pod_ip": "10.42.0.2"
+      }
+    ]
+  }
+}
+
+=== linux-agent ===
+{
+  "agent": "linux-agent",
+  "mcp_url": "http://127.0.0.1:8766/mcp",
+  "tools_on_server": [
+    "cpu_usage"
+  ],
+  "called": "cpu_usage",
+  "result": {
+    "hostname": "cursor",
+    "cpu_usage_percent": 2.5,
+    "sample_seconds": 1.0,
+    "loadavg": {
+      "1m": 0.4541015625,
+      "5m": 0.22216796875,
+      "15m": 0.0869140625
+    },
+    "cpu_count": 4
+  }
+}

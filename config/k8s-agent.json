@@ -1,0 +1,5 @@
+{
+  "agent": "kubernetes-agent",
+  "mcp_url": "http://127.0.0.1:8765/mcp",
+  "allowed_tools": ["list_pods"]
+}

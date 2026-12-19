@@ -1,0 +1,30 @@
+{
+  "agent": "kubernetes-agent",
+  "mcp_url": "http://127.0.0.1:8765/mcp",
+  "tools_on_server": [
+    "list_pods"
+  ],
+  "called": "list_pods",
+  "result": {
+    "cluster": "local",
+    "count": 2,
+    "pods": [
+      {
+        "namespace": "default",
+        "name": "demo-web",
+        "phase": "Running",
+        "ready": "1/1",
+        "node": "cursor",
+        "pod_ip": "10.42.0.4"
+      },
+      {
+        "namespace": "default",
+        "name": "demo-worker",
+        "phase": "Running",
+        "ready": "1/1",
+        "node": "cursor",
+        "pod_ip": "10.42.0.5"
+      }
+    ]
+  }
+}
