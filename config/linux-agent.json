@@ -1,5 +1,6 @@
 {
   "agent": "linux-agent",
   "mcp_url": "http://127.0.0.1:8766/mcp",
-  "allowed_tools": ["cpu_usage"]
+  "allowed_tools": ["cpu_usage"],
+  "token": "demo-only-linux-agent"
 }

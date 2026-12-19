@@ -1,49 +1,75 @@
 #!/usr/bin/env bash
-# Start one local k3s cluster and the sample pods used by this demo.
+# Start the local minikube cluster and the sample pods used by this demo.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-K3S_BIN="${K3S_BIN:-/usr/local/bin/k3s}"
-K3S_LOG="${K3S_LOG:-/tmp/k3s.log}"
 
-if [[ ! -x "$K3S_BIN" ]]; then
-  echo "k3s binary not found at $K3S_BIN" >&2
-  echo "Install k3s, then re-run this script." >&2
+if ! command -v minikube >/dev/null 2>&1; then
+  echo "minikube is not installed." >&2
+  echo "Install minikube, then re-run this script." >&2
+  echo "On macOS with Homebrew: brew install minikube" >&2
+  echo "Docs: https://minikube.sigs.k8s.io/docs/start/" >&2
   exit 1
 fi
 
-if ! pgrep -x k3s >/dev/null 2>&1 && ! pgrep -f '/k3s server' >/dev/null 2>&1; then
-  echo "Starting k3s (host-gw; this VM kernel has no VXLAN)..."
-  sudo "$K3S_BIN" server \
-    --write-kubeconfig-mode 644 \
-    --disable=traefik \
-    --disable=servicelb \
-    --disable=metrics-server \
-    --snapshotter=native \
-    --flannel-backend=host-gw \
-    --disable-network-policy \
-    >"$K3S_LOG" 2>&1 &
-  echo $! | sudo tee /tmp/k3s.pid >/dev/null
+if ! command -v kubectl >/dev/null 2>&1; then
+  echo "kubectl is not installed." >&2
+  echo "Install kubectl, then re-run this script." >&2
+  exit 1
 fi
 
-mkdir -p "$HOME/.kube"
-for _ in $(seq 1 30); do
-  if sudo test -f /etc/rancher/k3s/k3s.yaml; then
-    sudo cp /etc/rancher/k3s/k3s.yaml "$HOME/.kube/config"
-    sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
-    chmod 600 "$HOME/.kube/config"
-    break
-  fi
-  sleep 1
-done
+if ! command -v docker >/dev/null 2>&1; then
+  echo "docker is not installed. The minikube docker driver needs Docker." >&2
+  exit 1
+fi
 
-export KUBECONFIG="$HOME/.kube/config"
-for _ in $(seq 1 60); do
-  if kubectl get nodes >/dev/null 2>&1; then
-    break
+docker_ready() {
+  docker info >/dev/null 2>&1
+}
+
+if ! docker_ready; then
+  echo "Docker daemon is not running."
+  if [[ "$(uname -s)" == "Darwin" ]] && { [[ -d /Applications/Docker.app ]] || [[ -d "$HOME/Applications/Docker.app" ]]; }; then
+    echo "Starting Docker Desktop..."
+    open -a Docker
+  else
+    echo "Start Docker, then re-run this script." >&2
+    exit 1
   fi
-  sleep 1
-done
+  for _ in $(seq 1 90); do
+    if docker_ready; then
+      break
+    fi
+    sleep 2
+  done
+  if ! docker_ready; then
+    echo "Docker did not become ready." >&2
+    docker info >&2 || true
+    exit 1
+  fi
+  echo "Docker is ready."
+fi
+
+minikube_running() {
+  local host
+  host="$(minikube status --format '{{.Host}}' 2>/dev/null || true)"
+  [[ "$host" == "Running" ]]
+}
+
+if minikube_running; then
+  echo "minikube is already running."
+else
+  echo "Starting minikube with the docker driver..."
+  minikube start --driver=docker
+fi
+
+kubectl config use-context minikube
+current="$(kubectl config current-context)"
+if [[ "$current" != "minikube" ]]; then
+  echo "kubectl context is '$current'; expected 'minikube'." >&2
+  exit 1
+fi
+echo "kubectl context: $current"
 
 kubectl wait --for=condition=Ready node --all --timeout=120s
 kubectl apply -f "$ROOT/manifests/sample-pods.yaml"

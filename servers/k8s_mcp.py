@@ -55,4 +55,12 @@ def list_pods(namespace: str | None = None) -> dict:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http", host=HOST, port=PORT)
+    from demo_auth import run_with_demo_auth
+
+    run_with_demo_auth(
+        mcp,
+        host=HOST,
+        port=PORT,
+        binding_file="k8s-agent.json",
+        server_name="shared-kubernetes-mcp",
+    )
