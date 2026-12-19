@@ -125,3 +125,41 @@ flowchart TB
 - Solid arrows are the current demo path. Dashed arrows are proposed paths.
 - Agents share one MCP server per domain. They do not each spawn a private MCP copy.
 - Current demo auth is local Bearer tokens, not OAuth2 JWT. Read-only delete denial and crash events were discussed, not built.
+
+## Shared MCP and local MCP
+
+The difference is where the MCP process lives. Shared MCP runs one server per domain and environment. Agents run in their own namespaces and call that server by MCP service URL with their own token. The MCP servers can run in the same cluster, in a separate namespace. Local MCP means every agent starts its own MCP process and talks to it on localhost. There is no shared MCP URL. Each copy needs its own credentials, patches, and audit setup.
+
+### Shared MCP
+
+Pros:
+
+- One process per domain and environment, so patches, credentials, and policy land in one place.
+- Agents stay thin: namespace, MCP URL, and token.
+- Auth, audit, and metrics can be applied once per server.
+- Matches shared environments where several agents need the same domain tools.
+
+Cons:
+
+- The shared server is a dependency. If it is down, every agent for that domain and environment is blocked.
+- Network access, service identity, and token checks must be correct.
+- A bad change on the shared server affects all callers.
+
+### Local MCP
+
+Pros:
+
+- Simple on a developer machine: start the agent, it starts MCP on localhost.
+- No shared service URL or cluster networking required.
+- A local failure stays with that one agent process.
+
+Cons:
+
+- Every agent copy needs its own credentials, patches, and audit setup.
+- Drift is likely: one agent can run an old MCP build or a different policy.
+- Harder to enforce one domain and environment boundary across callers.
+- More processes to run, watch, and log.
+
+### Recommendation
+
+Use shared MCP for shared environments. Use local MCP only on a developer machine.
